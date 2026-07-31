@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACS I&EC Career & Competency SkillGraph</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        :root {
+            --acs-blue: #003366;
+            --acs-gold: #FFC20E;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --border-color: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--acs-blue);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        header span {
+            color: var(--acs-gold);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 320px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .search-box label {
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #6c757d;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background-color: white;
+        }
+
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .legend-title {
+            font-weight: bold;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin-bottom: 0.2rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .details-panel {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            flex: 1;
+        }
+
+        .details-panel h3 {
+            font-size: 1.1rem;
+            color: var(--acs-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .details-panel p {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #495057;
+        }
+
+        #mynetwork {
+            flex: 1;
+            height: 100%;
+            background-color: #fafafa;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ACS Division of I&EC</h1>
+        <span>Career & Competency SkillGraph</span>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="search-box">
+                <label for="careerSelect">Select Career Path</label>
+                <select id="careerSelect" onchange="focusOnRole()">
+                    <option value="">-- All Roles & Nodes --</option>
+                    <option value="role_1">Process R&D Scientist</option>
+                    <option value="role_2">Formulation Engineer</option>
+                    <option value="role_3">Plant Operations Manager</option>
+                    <option value="role_4">Analytical Chemist (Pivot Base)</option>
+                </select>
+            </div>
+
+            <div class="legend">
+                <div class="legend-title">Cluster Types</div>
+                <div class="legend-item"><div class="legend-color" style="background-color: #003366;"></div> Job Title</div>
+                <div class="legend-item"><div class="legend-color" style="background-color: #28a745;"></div> Core Technical Skills</div>
+                <div class="legend-item"><div class="legend-color" style="background-color: #17a2b8;"></div> Software & Tools</div>
+                <div class="legend-item"><div class="legend-color" style="background-color: #fd7e14;"></div> Industry Sectors</div>
+                <div class="legend-item"><div class="legend-color" style="background-color: #e83e8c;"></div> Translatable Pivot Path</div>
+            </div>
+
+            <div class="details-panel" id="infoPanel">
+                <h3>Node Details</h3>
+                <p>Click on any job title, skill, or industry sector node to view detailed descriptions and career connection insights.</p>
+            </div>
+        </div>
+
+        <div id="mynetwork"></div>
+    </div>
+
+    <script type="text/javascript">
+        // Node Definitions
+        const nodesData = [
+            // Job Titles (Blue)
+            { id: 'role_1', label: 'Process R&D Scientist', group: 'role', desc: 'Focuses on designing, optimizing, and scaling synthetic/chemical pathways from laboratory bench to commercial production.' },
+            { id: 'role_2', label: 'Formulation Engineer', group: 'role', desc: 'Develops commercial end-products (emulsions, gels, solid doses) balancing physical stability and active performance.' },
+            { id: 'role_3', label: 'Plant Operations Manager', group: 'role', desc: 'Oversees daily manufacturing activities, plant safety, throughput metrics, regulatory compliance, and OpEx control.' },
+            { id: 'role_4', label: 'Analytical Chemist', group: 'role', desc: 'Specializes in method development, structural characterization, quality control, and testing protocols.' },
+
+            // Core Technical Skills (Green)
+            { id: 'skill_1', label: 'Unit Operations', group: 'skill', desc: 'Fundamental operations involving physical or chemical transformations (distillation, filtration, extraction).' },
+            { id: 'skill_2', label: 'Pilot Plant Design', group: 'skill', desc: 'Engineering intermediate-scale processing systems to validate industrial processes prior to full manufacturing scale.' },
+            { id: 'skill_3', label: 'Mass & Energy Balances', group: 'skill', desc: 'Quantitative accounting of material and heat flows entering, leaving, and accumulating within a process system.' },
+            { id: 'skill_4', label: 'Scale-Up Kinetics', group: 'skill', desc: 'Translating laboratory reaction rates and thermodynamics to large-scale non-ideal reactor geometries.' },
+            { id: 'skill_5', label: 'Rheology & Interfaces', group: 'skill', desc: 'Study of fluid flow properties and colloidal surface interactions critical for formulation design.' },
+
+            // Software & Tools (Cyan)
+            { id: 'tool_1', label: 'ASPEN Plus / HYSYS', group: 'tool', desc: 'Industry-standard steady-state process simulation software used for mass balances and equipment sizing.' },
+            { id: 'tool_2', label: 'COMSOL Multiphysics', group: 'tool', desc: 'Finite element analysis software for modeling fluid dynamics, heat transfer, and transport phenomena.' },
+            { id: 'tool_3', label: 'HPLC / LC-MS Systems', group: 'tool', desc: 'High-Performance Liquid Chromatography systems used for quantitative separation and identification of analytes.' },
+
+            // Industry Sectors (Orange)
+            { id: 'sec_1', label: 'Pharmaceuticals', group: 'sector', desc: 'Regulated manufacturing of Active Pharmaceutical Ingredients (APIs) and finished drug products.' },
+            { id: 'sec_2', label: 'Specialty Chemicals', group: 'sector', desc: 'High-value chemical products manufactured on batch performance specifications (coatings, additives, surfactants).' },
+            { id: 'sec_3', label: 'Green / Renewable Materials', group: 'sector', desc: 'Focus on bio-based feedstocks, sustainable polymers, circular economic designs, and carbon reduction.' },
+            { id: 'sec_4', label: 'Energy Storage / Batteries', group: 'sector', desc: 'Focus on battery chemistry scale-up, solid-state electrolytes, cell manufacturing, and recycling.' },
+
+            // Pivot Bridge Node (Pink)
+            { id: 'pivot_1', label: 'Process Scale-Up (Pivot Path)', group: 'pivot', desc: 'A translatable skill bridge allowing Analytical Chemists to transition into Industrial R&D through inline PAT (Process Analytical Technology).' }
+        ];
+
+        // Connections / Edges
+        const edgesData = [
+            // Process R&D Scientist Connections
+            { from: 'role_1', to: 'skill_1' },
+            { from: 'role_1', to: 'skill_2' },
+            { from: 'role_1', to: 'skill_4' },
+            { from: 'role_1', to: 'tool_1' },
+            { from: 'role_1', to: 'sec_1' },
+            { from: 'role_1', to: 'sec_2' },
+
+            // Formulation Engineer Connections
+            { from: 'role_2', to: 'skill_5' },
+            { from: 'role_2', to: 'tool_2' },
+            { from: 'role_2', to: 'sec_1' },
+            { from: 'role_2', to: 'sec_2' },
+
+            // Plant Operations Manager Connections
+            { from: 'role_3', to: 'skill_1' },
+            { from: 'role_3', to: 'skill_3' },
+            { from: 'role_3', to: 'sec_2' },
+            { from: 'role_3', to: 'sec_3' },
+            { from: 'role_3', to: 'sec_4' },
+
+            // Analytical Chemist & Pivot Connections
+            { from: 'role_4', to: 'tool_3' },
+            { from: 'role_4', to: 'pivot_1' },
+            { from: 'pivot_1', to: 'skill_2' },
+            { from: 'pivot_1', to: 'role_1' },
+            { from: 'role_1', to: 'sec_3' },
+            { from: 'role_1', to: 'sec_4' }
+        ];
+
+        // Format DataSet for Vis.js
+        const nodes = new vis.DataSet(nodesData);
+        const edges = new vis.DataSet(edgesData);
+
+        // Styling groups
+        const container = document.getElementById('mynetwork');
+        const data = { nodes: nodes, edges: edges };
+        
+        const options = {
+            nodes: {
+                shape: 'dot',
+                size: 18,
+                font: {
+                    size: 14,
+                    color: '#212529',
+                    face: 'Arial'
+                },
+                borderWidth: 2
+            },
+            groups: {
+                role: { color: { background: '#003366', border: '#002244' }, font: { color: '#ffffff', strokeWidth: 2, strokeColor: '#003366' }, size: 24 },
+                skill: { color: { background: '#28a745', border: '#1e7e34' } },
+                tool: { color: { background: '#17a2b8', border: '#117a8b' } },
+                sector: { color: { background: '#fd7e14', border: '#d96200' } },
+                pivot: { color: { background: '#e83e8c', border: '#b71c6d' }, shape: 'diamond', size: 22 }
+            },
+            edges: {
+                width: 2,
+                color: { color: '#cccccc', highlight: '#003366' },
+                smooth: { type: 'continuous' }
+            },
+            physics: {
+                solver: 'forceAtlas2Based',
+                forceAtlas2Based: {
+                    gravitationalConstant: -50,
+                    centralGravity: 0.01,
+                    springLength: 100,
+                    springConstant: 0.08
+                }
+            },
+            interaction: {
+                hover: true,
+                tooltipDelay: 200
+            }
+        };
+
+        const network = new vis.Network(container, data, options);
+
+        // Click Event listener
+        network.on("click", function (params) {
+            if (params.nodes.length > 0) {
+                const nodeId = params.nodes[0];
+                const selectedNode = nodes.get(nodeId);
+                
+                document.getElementById('infoPanel').innerHTML = `
+                    <h3>${selectedNode.label}</h3>
+                    <p>${selectedNode.desc}</p>
+                `;
+            }
+        });
+
+        // Dropdown Search / Focus Function
+        function focusOnRole() {
+            const selectedId = document.getElementById('careerSelect').value;
+            if (selectedId) {
+                network.focus(selectedId, {
+                    scale: 1.2,
+                    animation: { duration: 800, easingFunction: 'easeInOutQuad' }
+                });
+                network.selectNodes([selectedId]);
+                
+                const selectedNode = nodes.get(selectedId);
+                document.getElementById('infoPanel').innerHTML = `
+                    <h3>${selectedNode.label}</h3>
+                    <p>${selectedNode.desc}</p>
+                `;
+            } else {
+                network.fit({ animation: { duration: 800 } });
+            }
+        }
+    </script>
+</body>
+</html>
