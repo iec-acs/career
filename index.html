@@ -22,10 +22,16 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
+        html, body {
+            width: 100%;
+            overflow: hidden;
+        }
+
         body {
             display: flex;
             flex-direction: column;
             height: 100vh;
+            height: 100dvh;
             background-color: var(--bg-color);
             color: var(--text-color);
         }
@@ -37,7 +43,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 30;
+        }
+
+        .brand-block {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
         }
 
         header h1 {
@@ -52,13 +69,16 @@
         }
 
         .main-container {
+            position: relative;
             display: flex;
             flex: 1;
+            min-height: 0;
             overflow: hidden;
         }
 
         .sidebar {
             width: 320px;
+            flex: 0 0 320px;
             background-color: var(--card-bg);
             border-right: 1px solid var(--border-color);
             padding: 1.25rem;
@@ -66,7 +86,52 @@
             flex-direction: column;
             gap: 1.25rem;
             overflow-y: auto;
-            z-index: 10;
+            overscroll-behavior: contain;
+            z-index: 20;
+        }
+
+        .sidebar-heading {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .sidebar-heading strong {
+            color: var(--acs-blue);
+            font-size: 1rem;
+        }
+
+        .sidebar-toggle,
+        .sidebar-close,
+        .fit-button {
+            border: 0;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            flex: 0 0 auto;
+            min-height: 42px;
+            padding: 0.65rem 0.9rem;
+            background: var(--acs-gold);
+            color: #1f2d3d;
+        }
+
+        .sidebar-close {
+            display: none;
+            width: 42px;
+            height: 42px;
+            background: #eef2f5;
+            color: var(--acs-blue);
+            font-size: 1.2rem;
+        }
+
+        .sidebar-backdrop {
+            display: none;
         }
 
         .search-box {
@@ -139,20 +204,178 @@
 
         #mynetwork {
             flex: 1;
+            min-width: 0;
             height: 100%;
             background-color: #fafafa;
+            touch-action: none;
+        }
+
+        .graph-toolbar {
+            position: absolute;
+            right: 0.75rem;
+            bottom: 0.75rem;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .fit-button {
+            min-height: 44px;
+            padding: 0.7rem 1rem;
+            color: white;
+            background: rgba(0, 51, 102, 0.92);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+            pointer-events: auto;
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid rgba(255, 194, 14, 0.7);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 760px) {
+            header {
+                padding: 0.65rem 0.75rem;
+            }
+
+            .brand-block {
+                display: block;
+                min-width: 0;
+            }
+
+            header h1 {
+                font-size: 1rem;
+                line-height: 1.15;
+            }
+
+            header span {
+                display: block;
+                margin-top: 0.15rem;
+                font-size: 0.72rem;
+                line-height: 1.15;
+            }
+
+            .sidebar-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                max-height: min(72dvh, 650px);
+                padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom));
+                border-right: 0;
+                border-top: 1px solid var(--border-color);
+                border-radius: 18px 18px 0 0;
+                box-shadow: 0 -8px 28px rgba(0,0,0,0.22);
+                transform: translateY(105%);
+                visibility: hidden;
+                transition: transform 220ms ease, visibility 220ms ease;
+            }
+
+            .sidebar.is-open {
+                transform: translateY(0);
+                visibility: visible;
+            }
+
+            .sidebar-heading {
+                display: flex;
+                position: sticky;
+                top: -0.9rem;
+                margin: -0.9rem -1rem 0;
+                padding: 0.8rem 1rem;
+                background: var(--card-bg);
+                border-bottom: 1px solid var(--border-color);
+                z-index: 2;
+            }
+
+            .sidebar-close {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar-backdrop {
+                position: absolute;
+                inset: 0;
+                z-index: 15;
+                border: 0;
+                background: rgba(0, 20, 40, 0.38);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 220ms ease, visibility 220ms ease;
+            }
+
+            .sidebar-backdrop.is-open {
+                display: block;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .details-panel {
+                flex: 0 0 auto;
+                min-height: 120px;
+            }
+
+            select {
+                min-height: 46px;
+                font-size: 16px;
+            }
+
+            .graph-toolbar {
+                right: 0.65rem;
+                bottom: calc(0.65rem + env(safe-area-inset-bottom));
+            }
+
+            .fit-button {
+                min-width: 48px;
+                padding: 0.7rem 0.85rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .sidebar-toggle {
+                padding-inline: 0.7rem;
+                font-size: 0.8rem;
+            }
+
+            header h1 {
+                font-size: 0.92rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar,
+            .sidebar-backdrop {
+                transition: none;
+            }
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>ACS Division of I&EC</h1>
-        <span>Career & Competency SkillGraph</span>
+        <div class="brand-block">
+            <h1>ACS Division of I&amp;EC</h1>
+            <span>Career &amp; Competency SkillGraph</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false">
+            ☰ Explore
+        </button>
     </header>
 
     <div class="main-container">
-        <div class="sidebar">
+        <div class="sidebar" id="sidebar" aria-label="SkillGraph controls">
+            <div class="sidebar-heading">
+                <strong>Explore SkillGraph</strong>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close controls">×</button>
+            </div>
+
             <div class="search-box">
                 <label for="careerSelect">Select Career Path</label>
                 <select id="careerSelect" onchange="focusOnRole()">
@@ -179,7 +402,11 @@
             </div>
         </div>
 
-        <div id="mynetwork"></div>
+        <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close controls"></button>
+        <div id="mynetwork" aria-label="Interactive career and competency network graph"></div>
+        <div class="graph-toolbar">
+            <button class="fit-button" type="button" onclick="fitGraph()" aria-label="Fit the entire graph in view">Fit graph</button>
+        </div>
     </div>
 
     <script type="text/javascript">
@@ -293,6 +520,63 @@
 
         const network = new vis.Network(container, data, options);
 
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const mobileQuery = window.matchMedia('(max-width: 760px)');
+
+        function resizeNetwork() {
+            window.requestAnimationFrame(() => {
+                network.redraw();
+                network.fit({ animation: false });
+            });
+        }
+
+        function openSidebar() {
+            if (!mobileQuery.matches) return;
+            sidebar.classList.add('is-open');
+            sidebarBackdrop.classList.add('is-open');
+            sidebarToggle.setAttribute('aria-expanded', 'true');
+            sidebarClose.focus({ preventScroll: true });
+        }
+
+        function closeSidebar(returnFocus = true) {
+            sidebar.classList.remove('is-open');
+            sidebarBackdrop.classList.remove('is-open');
+            sidebarToggle.setAttribute('aria-expanded', 'false');
+            if (returnFocus && mobileQuery.matches) {
+                sidebarToggle.focus({ preventScroll: true });
+            }
+            setTimeout(() => network.redraw(), 230);
+        }
+
+        function fitGraph() {
+            network.fit({
+                animation: { duration: 500, easingFunction: 'easeInOutQuad' }
+            });
+        }
+
+        sidebarToggle.addEventListener('click', openSidebar);
+        sidebarClose.addEventListener('click', () => closeSidebar());
+        sidebarBackdrop.addEventListener('click', () => closeSidebar());
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                closeSidebar();
+            }
+        });
+
+        mobileQuery.addEventListener('change', () => {
+            if (!mobileQuery.matches) closeSidebar(false);
+            resizeNetwork();
+        });
+
+        window.addEventListener('resize', () => {
+            clearTimeout(window.__skillGraphResizeTimer);
+            window.__skillGraphResizeTimer = setTimeout(() => network.redraw(), 120);
+        });
+
         // Click Event listener
         network.on("click", function (params) {
             if (params.nodes.length > 0) {
@@ -303,6 +587,9 @@
                     <h3>${selectedNode.label}</h3>
                     <p>${selectedNode.desc}</p>
                 `;
+
+                // On phones, keep the graph unobstructed. Details remain available
+                // the next time the viewer opens the Explore drawer.
             }
         });
 
@@ -321,10 +608,21 @@
                     <h3>${selectedNode.label}</h3>
                     <p>${selectedNode.desc}</p>
                 `;
+
+                if (mobileQuery.matches) {
+                    closeSidebar(false);
+                }
             } else {
                 network.fit({ animation: { duration: 800 } });
+                if (mobileQuery.matches) {
+                    closeSidebar(false);
+                }
             }
         }
+
+        network.once('stabilizationIterationsDone', function () {
+            network.fit({ animation: false });
+        });
     </script>
 </body>
 </html>
